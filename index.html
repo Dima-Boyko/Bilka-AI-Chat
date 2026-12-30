@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>«Білка» - AI Чат v1.0</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="visual_modes/visual_packs.js"></script>
+    <script src="js/ai/gemini.js"></script>
+    <script src="js/ai/ollama.js"></script>
+    <script src="js/text.js"></script>
+    <script src="js/default_chats.js"></script>
+    <script src="js/girl_animation.js"></script>
+    <script src="js/speak.js"></script>
+    <script src="js/script.js"></script>
+    <script src="js/2d_live/live2d.min.js"></script>
+    <script src="js/2d_live/pixi.min.js"></script>
+    <script src="js/2d_live/cubism2.min.js"></script>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+</head>
+<body id="chat-ai" class="chat-app">
+
+    <header>
+        <div class="chat-title"><img src="images/logo.png" alt="logo">«Білка» - ШІ Чат</div>
+
+        <div class="chat-panel">
+                
+                <div class="item">
+                    <div class="list-ai-model">
+                        <img src="images/icon/svg/ai-assistant.svg" title="Оберіть модель штучного інтелекту">
+                        <select id="ai-model">
+                            <optgroup label="Gemini API">
+                                <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+                                <option value="gemini-3.7-flash">gemini-3.7-flash</option>
+                                <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+                                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+                                <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+                                <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite</option>
+                                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                                <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                            </optgroup>
+                            <optgroup label="Local">
+                                <option value="local-ollama">Ollama</option>
+                            </optgroup>
+                      </select>
+                    </div>
+                </div>
+                <!--<button class="set-memory">Memory</button>-->
+                <div class="item">
+                    <div class="menu">
+                        <svg viewBox="0 -0.5 21 21" width="30" height="30" fill="currentColor" aria-hidden="true">
+                            <g stroke="none" stroke-width="1" fill-rule="evenodd">
+                                <g transform="translate(-99.000000, -200.000000)">
+                                    <g transform="translate(56.000000, 160.000000)">
+                                        <path d="M60.85,51 L57.7,51 C55.96015,51 54.55,52.343 54.55,54 L54.55,57 C54.55,58.657 55.96015,60 57.7,60 L60.85,60 C62.58985,60 64,58.657 64,57 L64,54 C64,52.343 62.58985,51 60.85,51 M49.3,51 L46.15,51 C44.41015,51 43,52.343 43,54 L43,57 C43,58.657 44.41015,60 46.15,60 L49.3,60 C51.03985,60 52.45,58.657 52.45,57 L52.45,54 C52.45,52.343 51.03985,51 49.3,51 M60.85,40 L57.7,40 C55.96015,40 54.55,41.343 54.55,43 L54.55,46 C54.55,47.657 55.96015,49 57.7,49 L60.85,49 C62.58985,49 64,47.657 64,46 L64,43 C64,41.343 62.58985,40 60.85,40 M52.45,43 L52.45,46 C52.45,47.657 51.03985,49 49.3,49 L46.15,49 C44.41015,49 43,47.657 43,46 L43,43 C43,41.343 44.41015,40 46.15,40 L49.3,40 C51.03985,40 52.45,41.343 52.45,43"></path>
+                                    </g>
+                                </g>
+                            </g>
+                        </svg>
+                        <div class="menu-list">
+                            <div class="mitem butChats">Чати</div>
+                            <div class="mitem butNewChat">Очистити чат</div>
+                            <div class="mitem butSettings">Налаштування</div>
+                            <div class="mitem butBackup">Бекап чатів</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </header>
+    <div class="chat-workspace">
+        <div class="visual-panel">
+            <div class="photo">
+                <div class="close"></div>
+                <div id="stage-wrap">
+                  <canvas id="canvas"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-container">
+            <div class="dialog-board"></div>
+            <div class="loading-response">
+                <progress></progress>
+                <!--<img src="images/wait.svg" alt="Wait...">-->
+            </div>
+            
+            <div class="user-message">
+                <textarea id="user-message"></textarea>
+                <div class="send"></div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <div class="screen-chats">
+        <div class="win-chats">
+            <div class="close"></div>
+            <div class="list">
+                <div  class="but butCreateChat">Створити чат</div>
+                <div class="chats-list"></div>
+            </div>
+        </div>
+    </div>
+    <div class="screen screen-chat-settings">
+        <div class="win win-chat-settings">
+            <div class="frame-options">
+                <div class="opt-list">
+                    <div class="row">
+                        <div class="name">Назва чату <span class="info" title="Загальна назва діалогу або історії для відображення у списку чатів.">&#128712;</span></div>
+                        <input id="chat-opt-name" type="text" value="">
+                    </div>
+                    <div class="row">
+                        <div class="name">І`мя <span class="info" title="Ім’я AI-персонажа. Для сюжетних чатів або історій поле необов’язкове.">&#128712;</span></div>
+                        <input id="chat-opt-bot-name" type="text" value="">
+                    </div>
+                    <div class="row">
+                        <span class="name">Візуал: 
+                        <select id="visual-pack"></select> <span class="info" title="Вибір режиму відображення для чату: інтерактивна 2D Live модель або набір картинок, які можуть з’являтися в чаті за командами AI.">&#128712;</span></span>
+                    </div>
+                    <div class="row">
+                        <div class="name">Особистість персонажа <span class="info" title="Опис характеру, біографії та манери спілкування персонажа або загальний сюжет чату.">&#128712;</span></div>
+                        <textarea id="chat-opt-character-personality"></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="name">Перша сцена <span class="info" title="Стартове повідомлення чату: готовий вступний текст або опис ситуації, на основі якого AI згенерує першу репліку.">&#128712;</span></div>
+                        <textarea id="chat-opt-first-scene"></textarea>
+                    </div>
+                    <p>
+                        <label class="setting-item">
+                            <input type="checkbox" id="generateFirstMessage" name="generate_first_message" >
+                            <span>Перше повідомлення AI</span> <span class="info" title="Якщо увімкнено, використовує «Першу сцену» як задачу й автоматично генерує першу відповідь AI у новому чаті.">&#128712;</span>
+                        </label>
+                    </p>
+                    <div class="row">
+                        <div class="name">Нотатка персонажа <span class="info" title="Використовується для поточних емоцій, думок або стану сцени, які за замовчуванням згорнуті в чаті. Залиште порожнім, щоб вимкнути.">&#128712;</span></div>
+          
+                        <textarea id="chat-opt-note-rule"></textarea>
+                    </div>
+                    
+
+                    <div class="row">
+                        <div class="name">Інструкції пам'яті <span class="info" title="Обирає стиль формування пам’яті: від третьої особи для сюжетів або з фокусом на AI-персонажа.">&#128712;</span></div>
+                        <select id="chat-opt-memory-mode">
+                            <option value="standard">Стандартна пам'ять (Сюжетна)</option>
+                            <option value="character">Пам'ять персонажа</option>
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="name">Власна інструкція пам'яті <span class="info" title="Задає власні правила для агента пам’яті замість вибраного пункту зі списку «Інструкції пам’яті» (якщо поле не порожнє).">&#128712;</span></div>
+                        <textarea id="chat-opt-memory-prompt"></textarea>
+                    </div>
+
+                    <div class="row row-memory">
+                        <div class="name">Пам'ять <span class="info" title="Збережений короткий підсумок чату, який можна переглянути або відредагувати вручну.">&#128712;</span></div>
+                        <textarea id="chat-opt-memory" readonly></textarea>
+                    </div>
+                    <p>
+                        <label class="setting-item">
+                            <input type="checkbox" id="chat-opt-last-message-time"  >
+                            <span >Враховувати час останнього повідомлення</span> <span class="info" title="Передає в системний промпт час попереднього повідомлення, щоб бот міг помітити довгу відсутність. Вимикайте для сюжетних і аналітичних чатів.">&#128712;</span>
+                        </label>
+                    </p>
+
+                </div>
+                
+            </div>
+            <div class="frame-buttons">
+                
+                <div class="butAdd">Додати</div>
+                <div class="butSave">Застосувати</div>
+                <div class="butCancel">Скасувати</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="screen screen-settings">
+        <div class="win ">
+            <div class="frame-options">
+                <h2>Settings</h2>
+                <div class="opt-list">
+                    <div class="row">
+                        <div class="name">Gemini API Key <span class="info" title="Вставте свій API-ключ для роботи з Gemini.">&#128712;</span> <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer">&#128279;</a></div>
+                        <input id="setting-gemini-api-key" type="text" value="" placeholder="">
+                    </div>
+
+                    <div class="row">
+                        <div class="name">Ollama Local Host <span class="info" title="IP-адреса та порт вашого локального сервера Ollama (наприклад, [http://127.0.0.1:11434](http://127.0.0.1:11434)).">&#128712;</span></div>
+                        <input id="setting-ollama-local-hots" type="text" value="">
+                    </div>
+                    <div class="row">
+                        <div class="name">Ollama Local Model <span class="info" title="Назва встановленої локальної моделі Ollama, яка використовуватиметься для генерації відповідей (наприклад, llama3.2:3b).">&#128712;</span></div>
+                        <input id="setting-ollama-local-model" type="text" value="">
+                    </div>
+
+                    <div class="row">
+                        <div class="name">Ім'я <span class="info" title="Ваше ім'я в чаті, яким до вас звертатиметься співрозмовник.">&#128712;</span></div>
+                        <input id="setting-user-name" type="text" value="">
+                    </div>
+                    <p>
+                        <label class="setting-item">
+                            <input type="checkbox" id="setting-anonymize-name" name="" >
+                            <span>Анонімізувати Ім'я</span> <span class="info" title="AI-агент періодично аналізує історію переписки та створює її короткий опис для збереження контексту.">&#128712;</span>
+                        </label>
+                    </p>
+
+                    <div class="row">
+                        <div class="name">Кількість останніх повідомлень у запиті <span class="info" title="Скільки останніх повідомлень чату передавати в API для оптимізації контексту. Вкажіть 0, щоб надсилати всю історію.">&#128712;</span></div>
+     
+                        <input id="setting-context-messages-limit" type="number" min="0" max="10000" value="0">
+                    </div>
+                    <p>
+                        <label class="setting-item">
+                            <input type="checkbox" id="setting-memory-enabled"  >
+                            <span >Пам'ять чату</span> <span class="info" title="Вмикає окремого агента, який формує та оновлює короткий опис ключових подій і фактів чату.">&#128712;</span>
+                        </label>
+                    </p>
+                    <div class="row">
+                        <div class="name">Інтервал оновлення пам'яті <span class="info" title="Через скільки повідомлень запускати агента для оновлення пам'яті. Вкажіть 0, щоб запускати після кожної відповіді ШІ.">&#128712;</span></div>
+  
+                        <input id="setting-memory-update-interval" type="number" min="0" max="10000" value="0">
+                    </div>
+                    <div class="row">
+                        <div class="name">Затримка перед оновленням пам'яті <span class="info" title="Пауза перед запуском AI-агента пам'яті після відповіді, щоб знизити навантаження на сервер та уникнути зайвих запитів.">&#128712;</span></div>
+                        <select id="setting-memory-delay-ms">
+                            <option value="500">0.5c</option>
+                            <option value="1000">1c</option>
+                            <option value="5000">5c</option>
+                            <option value="10000">10c</option>
+                            <option value="20000">20c</option>
+                            <option value="30000">30c</option>
+                            <option value="60000">1хв</option>
+                        </select>
+                    </div>
+                    <p>
+                        <label class="setting-item">
+                            <input type="checkbox" id="setting-sound-message-ai" title="Звукове сповіщення про відповідь AI" >
+                            <span >Звукове сповіщення про відповідь AI</span> <span class="info" title="Відтворювати короткий звуковий сигнал, коли надходить нова відповідь від AI.">&#128712;</span>
+                        </label>
+                    </p>
+
+                    <div class="row">
+                        <div class="name">Джерело озвучки <span class="info" title="Оберіть, як озвучуватиметься текст: через вбудований синтезатор браузера або Google Translate.">&#128712;</span></div>
+                        <select id="setting-tts-source-select">
+                            <option value="browser">Браузер</option>
+                            <option value="google-translate">Google Translate</option>
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="name">Мова голосу браузера <span class="info" title="Вибір мови та голосу, якщо як джерело озвучки використовується браузер.">&#128712;</span></div>
+                        <select id="setting-tts-browser-lang">
+                            <option value="en-US">en-US</option>
+                            <option value="uk-UA">uk-UA</option>
+                            <option value="pl-PL">pl-PL</option>
+                            <option value="ru-RU">ru-RU</option>
+                        </select>
+                    </div>
+
+                    <p>
+                        <label class="setting-item">
+                            <input type="checkbox" id="setting-live2d-sound-enabled"  >
+                            <span >Звуки 2D Live моделі</span> <span class="info" title="Вмикає звукові ефекти 2D Live моделі (працює, лише якщо вони передбачені самою моделлю).">&#128712;</span>
+                        </label>
+                    </p>
+                    <p>
+                        <label class="setting-item">
+                            <input type="checkbox" id="setting-auto-read-ai"  >
+                            <span >Автоматичне читання відповідей AI</span> <span class="info" title="Автоматично озвучувати кожну нову відповідь від AI одразу після її отримання.">&#128712;</span>
+                        </label>
+                    </p>
+                     <!--
+                    <div class="row">
+                        <div class="name">Голос</div>
+                        <select id="setting-voice">
+                            <option value="browser">Browser</option>
+                            <option value="google">Google</option>
+                        </select>
+                    </div>
+                    -->
+
+
+                </div>
+                
+            </div>
+            <div class="frame-buttons">
+                <div class="butSave">Застосувати</div>
+                <div class="butCancel">Скасувати</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="screen backup">
+        <div class="win ">
+            <div class="frame-options">
+                <h2>Бекап чатів</h2>
+           
+                <div class="row">
+                    <div class="but" id="btn-export-chats"  title="Зберегти чати у файл">Експорт чатів</div>
+                </div>
+                <div class="row">
+                    <div class="name">Відновити бекап з файлу</div>
+                    <input type="file" id="btn-import-chat" accept=".blj,.json,application/json" title="Відновити бекап з файлу">
+                </div>
+                
+            </div>
+            <div class="frame-buttons">
+                <div class="butCancel">Закрити</div>
+            </div>
+        </div>
+    </div>
+
+
+
+</body>
+</html>
